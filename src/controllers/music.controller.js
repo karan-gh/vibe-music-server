@@ -3,6 +3,22 @@ const albumModel = require("../models/album.model");
 const { uploadFile } = require("../services/storage.service")
 const jwt = require("jsonwebtoken");
 
+
+
+// Public creator features are temporarily disabled.
+const allowMusicUpload = (req, res, next) => {
+
+    if (req.user.username !== "Karan0rd") {
+        return res.status(403).json({
+            success: false,
+            message: "Sorry! 😊 Creator features are disabled to prevent misuse."
+        });
+    }
+
+    next();
+};
+
+
 //To add music as an artist 
 async function createMusic(req, res) {
     const { title } = req.body;
@@ -89,4 +105,4 @@ async function getAlbumById(req, res) {
 
 }
 
-module.exports = { createMusic, createAlbum, getAllMusics, getAllAlbums, getAlbumById }
+module.exports = { allowMusicUpload, createMusic, createAlbum, getAllMusics, getAllAlbums, getAlbumById }

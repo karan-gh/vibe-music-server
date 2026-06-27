@@ -30,6 +30,7 @@ async function registerUser(req, res) {
     const token = jwt.sign(
         {
             id: user._id,
+            username: user.username,
             role: user.role,
         },
         process.env.JWT_SECRET,
@@ -87,6 +88,7 @@ async function loginUser(req, res) {
     const token = jwt.sign(
         {
             id: user._id,
+            username: user.username,
             role: user.role,
         },
         process.env.JWT_SECRET,

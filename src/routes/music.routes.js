@@ -10,9 +10,9 @@ const upload = multer({
 const router = express.Router();
 
 
-router.post("/upload", authMiddleware.authArtist, upload.single("music"), musicController.createMusic)
+router.post("/upload", authMiddleware.authArtist, musicController.allowMusicUpload, upload.single("music"), musicController.createMusic)
 
-router.post("/album", authMiddleware.authArtist, musicController.createAlbum)
+router.post("/album", authMiddleware.authArtist, musicController.allowMusicUpload, musicController.createAlbum)
 
 router.get("/", authMiddleware.auth, musicController.getAllMusics)
 
