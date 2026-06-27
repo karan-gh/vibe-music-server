@@ -4,15 +4,21 @@ const bcrypt = require("bcryptjs");
 
 async function registerUser(req, res) {
 
-    const { username, email, password, role = "user" } = req.body;
+    const { username, password, role = "user" } = req.body;
+   
+    if (username.length < 4 || username.length > 10) {
+        return res.status(400).json({
+            message: "Username must be 4-10 characters."
+        });
+    }
 
-    const isUserAlreadyExists = await userModel.findOne({
-        //bellow returns user whose either username or email matches
-        $or: [
-            { username },
-            { email }
-        ]
-    })
+    if (password.length < 4 || password.length > 10) {
+        return res.status(400).json({
+            message: "Password must be 4-10 characters."
+        });
+    }
+
+    const isUserAlreadyExists = await userModel.findOne({ username });
 
     if (isUserAlreadyExists) {
         return res.status(409).json({ message: "User already exists" })
@@ -22,7 +28,6 @@ async function registerUser(req, res) {
 
     const user = await userModel.create({
         username,
-        email,
         password: hash,
         role
     })
@@ -53,7 +58,6 @@ async function registerUser(req, res) {
         user: {
             id: user._id,
             username: user.username,
-            email: user.email,
             role: user.role,
         }
     })
@@ -63,15 +67,9 @@ async function registerUser(req, res) {
 
 async function loginUser(req, res) {
 
-    const { username, email, password } = req.body;
+    const { username, password } = req.body;
 
-    //check if any user with matching username or email already exist
-    const user = await userModel.findOne({
-        $or: [
-            { username },
-            { email }
-        ]
-    })
+    const user = await userModel.findOne({ username });
 
     if (!user) {
         return res.status(401).json({ message: "Invalid credentials" })
@@ -110,7 +108,6 @@ async function loginUser(req, res) {
         user: {
             id: user._id,
             username: user.username,
-            email: user.email,
             role: user.role,
         }
     })

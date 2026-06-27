@@ -6,23 +6,24 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-    },
-    email: {
-        type: String,
-        required: true,
-        unique: true,
+        trim: true
     },
     password: {
         type: String,
-        required: true,
+        required: true
     },
     role: {
         type: String,
-        enum: [ 'user', 'artist' ],
-        default: 'user',
-    }
-
-})
+        enum: ["user", "artist"],
+        default: "user"
+    },
+    favorites: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "music"
+        }
+    ]
+});
 
 
 const userModel = mongoose.model("user", userSchema)

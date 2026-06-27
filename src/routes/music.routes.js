@@ -20,6 +20,16 @@ router.get("/albums", authMiddleware.auth, musicController.getAllAlbums)
 
 router.get("/albums/:albumId", authMiddleware.auth, musicController.getAlbumById)
 
+router.post(
+    "/:musicId/favorite",
+    authMiddleware.auth,
+    musicController.toggleFavorite
+);
 
+router.get(
+    "/favorites",
+    authMiddleware.auth,
+    musicController.getFavorites
+);
 
 module.exports = router;

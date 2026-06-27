@@ -2,7 +2,7 @@ const musicModel = require("../models/music.model");
 const albumModel = require("../models/album.model");
 const { uploadFile } = require("../services/storage.service")
 const jwt = require("jsonwebtoken");
-
+const userModel = require("../models/user.model");
 
 
 // Public creator features are temporarily disabled.
@@ -83,7 +83,7 @@ async function getAllAlbums(req, res) {
 
     const albums = await albumModel.find()
                 .select("title artist")
-                .populate("artist", "username email")
+                .populate("artist", "username")
 
     res.status(200).json({
         message: "Albums fetched successfully",
@@ -105,4 +105,66 @@ async function getAlbumById(req, res) {
 
 }
 
-module.exports = { allowMusicUpload, createMusic, createAlbum, getAllMusics, getAllAlbums, getAlbumById }
+
+async function toggleFavorite(req, res) {
+    const { musicId } = req.params;
+
+    const user = await userModel.findById(req.user.id);
+
+    if (!user) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+
+    const isFavorite = user.favorites.includes(musicId);
+
+    if (isFavorite) {
+        user.favorites = user.favorites.filter(
+            id => id.toString() !== musicId
+        );
+
+        await user.save();
+        return res.sendStatus(204);
+
+    }
+
+    user.favorites.push(musicId);
+
+    await user.save();
+    return res.sendStatus(204);
+}
+
+async function getFavorites(req, res) {
+
+    const user = await userModel
+        .findById(req.user.id)
+        .populate({
+            path: "favorites",
+            populate: {
+                path: "artist",
+                select: "username"
+            }
+        });
+
+    if (!user) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+
+    res.status(200).json({
+        favorites: user.favorites
+    });
+}
+
+module.exports = { allowMusicUpload, 
+                    createMusic, 
+                    createAlbum, 
+                    getAllMusics, 
+                    getAllAlbums, 
+                    getAlbumById, 
+                    toggleFavorite, 
+                    getFavorites
+                }
+                
