@@ -7,8 +7,7 @@ const jwt = require("jsonwebtoken");
 
 // Public creator features are temporarily disabled.
 const allowMusicUpload = (req, res, next) => {
-console.log("Username:", req.user.username);
-console.log("Allowed:", req.user.username === "Karan0rd");
+
     if (req.user.username !== "Karan0rd") {
         return res.status(403).json({
             success: false,
